@@ -1,38 +1,37 @@
 """
 Web fetch tool — fetches and extracts text content from URLs.
 
-Uses httpx for HTTP requests and trafilatura for clean article extraction.
+Requests go through the egress guard (public addresses only, redirects included);
+trafilatura does the article extraction. The session factory wraps the tool so that
+each call needs the user's approval (packages/core/tools/outbound.py).
 All errors are returned as strings so the LLM can reason about failures.
 """
 
 import httpx
 import trafilatura
 
-from packages.core.tools.base import ToolDefinition
+from packages.core.tools.base import Capability, ToolDefinition
+from packages.core.tools.egress import EgressRefused, FetchLimits, fetch
 
 _MAX_BYTES = 50_000  # 50 KB cap on extracted content
 _TIMEOUT = 10.0
-_HEADERS = {"User-Agent": "JARVIS/1.0"}
 
 
 def _fetch_url(url: str) -> str:
     """Fetch a URL and return its extracted text content."""
     try:
-        response = httpx.get(
-            url,
-            timeout=_TIMEOUT,
-            follow_redirects=True,
-            headers=_HEADERS,
-        )
-        response.raise_for_status()
+        page = fetch(url, FetchLimits(timeout_seconds=_TIMEOUT))
+    except EgressRefused as e:
+        return f"Error: Refused to fetch {url}: {e}"
     except httpx.TimeoutException:
         return f"Error: Request to {url} timed out after {int(_TIMEOUT)}s."
-    except httpx.HTTPStatusError as e:
-        return f"Error: HTTP {e.response.status_code} from {url}."
-    except httpx.RequestError as e:
+    except (httpx.RequestError, httpx.InvalidURL) as e:
         return f"Error: Network error fetching {url}: {e}"
+    if page.status >= 400:
+        return f"Error: HTTP {page.status} from {url}."
 
-    html = response.text
+    # httpx picks the charset from the header, as it does for a normal response
+    html = httpx.Response(page.status, headers={"content-type": page.content_type}, content=page.body).text
 
     # Try trafilatura for clean article extraction
     extracted = trafilatura.extract(html)
@@ -67,4 +66,5 @@ FETCH_URL_TOOL = ToolDefinition(
         "required": ["url"],
     },
     execute=_fetch_url,
+    capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.OUTBOUND}),
 )

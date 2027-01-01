@@ -290,7 +290,7 @@ No Full Disk Access, no database access, no write tools. Setting up the Shortcut
 
 **Key Design Decisions:**
 - **Vault safety** (FilesystemGuard access rules, diff approval, changed-link list, stale-write guard): described in [obsidian-integration.md](obsidian-integration.md#data-flow-summary); access rules per ADR-021.
-- **ConfirmationHandler ABC**: the CLI (`CLIConfirmationHandler`) and the GUI (`WebConfirmationHandler`) each implement this interface
+- **ConfirmationHandler ABC**: the CLI (`CLIConfirmationHandler`) and the GUI (`WebConfirmationHandler`) each implement this interface. Outbound tool calls use the same handlers (see [tool calling](#7-tool-calling-packagescoretools))
 - **Pure string callout parsing**: No I/O in callout module, testable in isolation
 - **Path validation**: All vault I/O goes through `vault.py`, uses `Path.resolve()` to block traversal
 - **Prompts on demand**: Not in system prompt, loaded only for `/daily-summary` command via `JarvisAgent.load_prompt()`
@@ -388,6 +388,8 @@ StreamHandler supports both streaming and non-streaming modes (`streaming` flag)
 - **Shared tools** — go to JARVIS and to every agent (e.g. vault read tools, `recall_conversations`, outcome tools, shared MCP servers). Each is only registered when its feature is enabled.
 - **Named tool groups** — an agent gets a group only if its `meta.yaml` lists it under `tools:`. JARVIS gets a fixed subset (`jarvis_tools`) so it delegates specialist work instead of doing it itself.
 - **Per-agent vault write tools** — created by `make_agent_vault_tools()` from the agent's `vault_writing:` key (an `obsidian.writing.<key>` section), scoped to that directory. No name collisions because each agent gets its own `ToolRegistry`.
+
+**Outbound tools ask first** ([ADR-045](../product/decisions.md#adr-045-outbound-tools-need-approval-per-call)). Each `ToolDefinition` carries `capabilities` (`untrusted_input`, `private_data`, `outbound`). `confirm_outbound()` (`outbound.py`) wraps outbound tools so each call shows its exact arguments and runs only if approved; no answer means no. `check_rule_of_two()` runs whenever an agent is built and refuses a tool set with all three capabilities and an unconfirmed outbound tool; a tool without tags counts as having all three, so new tools must be tagged. `fetch_url` reaches the web only through the egress guard (`egress.py`): public addresses only, checked again on every redirect.
 
 `assemble_agent_tools()` combines them the same way for standalone `--agent` mode and for delegation (CLI and GUI). JARVIS alone gets `delegate_to_agent`. Which tools and groups each agent has is in [agents.md](agents.md#tool-distribution).
 
@@ -664,6 +666,8 @@ jarvis/
 │   │   │   ├── outcome_tools.py, outcome_recall.py
 │   │   │   ├── vault_read_tools.py, vault_write_tools.py
 │   │   │   ├── web_fetch.py, web_search.py
+│   │   │   ├── egress.py           # Egress guard for fetch_url (copied from personal-intelligence)
+│   │   │   ├── outbound.py         # Approval per outbound call, Rule of Two check
 │   │   │   ├── blog_tools.py, text_edits.py, content_evaluator.py, suggest_improvements.py
 │   │   │   ├── card_generator_tools.py, card_search.py
 │   │   │   ├── personal_intelligence_tools.py  # career_direction_map, suite_health (HUB-04)

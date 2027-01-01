@@ -119,4 +119,5 @@ def make_content_evaluator_tool(
             "required": ["content"],
         },
         execute=_evaluate,
+        capabilities=frozenset(),  # judges the text it is given
     )

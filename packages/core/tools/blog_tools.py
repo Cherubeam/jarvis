@@ -8,7 +8,7 @@ to capture VaultConfig and ConfirmationHandler.
 
 from typing import Any
 
-from packages.core.tools.base import ToolDefinition
+from packages.core.tools.base import Capability, ToolDefinition
 from packages.core.tools.text_edits import EditError, apply_edits
 from packages.integrations.obsidian.vault import (
     STALE_READ_MESSAGE,
@@ -81,6 +81,7 @@ def make_blog_tools(
             "required": [],
         },
         execute=_list_blog_posts,
+        capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
     )
 
     # --- read_blog_post ---
@@ -113,6 +114,7 @@ def make_blog_tools(
             "required": ["path"],
         },
         execute=_read_blog_post,
+        capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
     )
 
     # --- create_blog_post ---
@@ -168,6 +170,8 @@ def make_blog_tools(
             "required": ["filename", "content"],
         },
         execute=_create_blog_post,
+        capabilities=frozenset({Capability.OUTBOUND}),
+        confirmed=True,  # write_note() asks with the diff
     )
 
     # --- edit_blog_post ---
@@ -246,6 +250,8 @@ def make_blog_tools(
             "required": ["path", "edits"],
         },
         execute=_edit_blog_post,
+        capabilities=frozenset({Capability.OUTBOUND}),
+        confirmed=True,  # write_note() asks with the diff
     )
 
     return [list_tool, read_tool, create_tool, edit_tool]

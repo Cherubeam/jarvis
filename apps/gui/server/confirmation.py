@@ -93,7 +93,7 @@ class WebConfirmationHandler(ConfirmationHandler):
             {
                 "type": "approval_pending",
                 "id": approval_id,
-                "tool": "vault_write",
+                "tool": diff.kind,
                 "agent": self._agent,
                 "path": path,
                 "diff": _diff_lines(diff),

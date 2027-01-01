@@ -427,6 +427,13 @@ class MCPServerSettings(BaseModel):
             "never loaded. Unset loads every tool, an empty list loads none."
         ),
     )
+    capabilities: list[Literal["untrusted_input", "private_data", "outbound"]] | None = Field(
+        default=None,
+        description=(
+            "What this server's tools can do. With 'outbound', each call asks for confirmation. "
+            "Unset assumes all three, except for the server named 'cortex' (reads only)."
+        ),
+    )
     timeout_seconds: float = Field(
         default=30.0,
         description="Per-request timeout for this server.",

@@ -358,7 +358,8 @@ CLI-first Readwise Reader integration: library search, highlight recall, inbox t
 ### Extended Tools *(legacy 5C)*
 
 - [ ] Playwright-based fetch for JS-rendered pages
-- [ ] Tool approval/permission UI
+- [x] Approval per call for outbound tools (`fetch_url`, Readwise writes, undescribed MCP servers), CLI and GUI, with an egress guard and a Rule of Two check (ADR-045; threat model TM-12, TM-13). Not yet run on the Mac
+- [ ] `web_search` and the archive: confirm searches or accept the risk; limit `search_conversations` to the agents that need it (TM-12, TM-17). Waiting for Marco's decision
 - [x] ~~Things 3 write operations as tools (`things3_tools`)~~ — removed 2026-09-28, read-only for now (ADR-037)
 - [x] Obsidian write operations as tools (implemented in 0.10.0)
 - [x] Web search integration (`web_search`, DuckDuckGo, in `web_tools`)

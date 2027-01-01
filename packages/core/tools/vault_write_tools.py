@@ -8,7 +8,7 @@ and ConfirmationHandler.
 
 from pathlib import Path
 
-from packages.core.tools.base import ToolDefinition
+from packages.core.tools.base import Capability, ToolDefinition
 from packages.integrations.obsidian.vault import VaultConfig, list_notes, read_note, validate_write
 from packages.integrations.obsidian.writer import ConfirmationHandler, WriteResult, write_note
 
@@ -130,6 +130,8 @@ def make_vault_write_tools(
             "required": ["path", "content"],
         },
         execute=_create_note,
+        capabilities=frozenset({Capability.OUTBOUND}),
+        confirmed=True,  # write_note() asks with the diff
     )
     tools.append(create_tool)
 
@@ -178,6 +180,8 @@ def make_vault_write_tools(
             "required": ["path", "new_content"],
         },
         execute=_edit_note,
+        capabilities=frozenset({Capability.OUTBOUND}),
+        confirmed=True,  # write_note() asks with the diff
     )
     tools.append(edit_tool)
 
@@ -218,6 +222,7 @@ def make_vault_write_tools(
                 "required": [],
             },
             execute=_list_notes_in_dir,
+            capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
         )
         tools.append(list_tool)
 

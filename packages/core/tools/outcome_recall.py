@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from packages.core.tools.base import ToolDefinition
+from packages.core.tools.base import Capability, ToolDefinition
 
 _MAX_OUTPUT_CHARS = 4_000
 
@@ -70,4 +70,5 @@ def make_outcome_recall_tool(
             "required": ["query"],
         },
         execute=_recall,
+        capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
     )

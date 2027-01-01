@@ -7,7 +7,7 @@ notes. Uses the closure pattern to capture VaultConfig.
 
 from datetime import datetime
 
-from packages.core.tools.base import ToolDefinition
+from packages.core.tools.base import Capability, ToolDefinition
 from packages.integrations.obsidian.vault import (
     VaultConfig,
     get_daily_note_path,
@@ -60,6 +60,7 @@ def make_vault_read_tools(vault_config: VaultConfig) -> list[ToolDefinition]:
             "required": ["path"],
         },
         execute=_read_note,
+        capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
     )
 
     # --- search_notes ---
@@ -129,6 +130,7 @@ def make_vault_read_tools(vault_config: VaultConfig) -> list[ToolDefinition]:
             "required": [],
         },
         execute=_search_notes,
+        capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
     )
 
     # --- read_daily_note ---
@@ -167,6 +169,7 @@ def make_vault_read_tools(vault_config: VaultConfig) -> list[ToolDefinition]:
             "required": [],
         },
         execute=_read_daily_note,
+        capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
     )
 
     return [read_tool, search_tool, daily_tool]

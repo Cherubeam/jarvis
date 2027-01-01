@@ -22,7 +22,7 @@ from datetime import date
 from typing import Any
 
 from packages.core.settings import PersonalIntelligenceSettings
-from packages.core.tools.base import ToolDefinition
+from packages.core.tools.base import Capability, ToolDefinition
 from packages.integrations.personal_intelligence.client import (
     PersonalIntelligenceClient,
     PersonalIntelligenceUnavailableError,
@@ -342,6 +342,7 @@ def make_personal_intelligence_tools(
             ),
             parameters=no_parameters,
             execute=_career_direction_map,
+            capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
         ),
         ToolDefinition(
             name="suite_health",
@@ -352,5 +353,6 @@ def make_personal_intelligence_tools(
             ),
             parameters=no_parameters,
             execute=_suite_health,
+            capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
         ),
     ]

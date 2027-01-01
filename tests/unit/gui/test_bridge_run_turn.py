@@ -415,7 +415,9 @@ async def test_run_turn_agent_exception_clears_session_confirmation(tmp_path):
     assert handler is not None
     while not queue.empty():
         queue.get_nowait()
-    handler.present_diff(SimpleNamespace(file_path="late.md", summary="", diff_lines=[], link_warnings=[]))
+    handler.present_diff(
+        SimpleNamespace(file_path="late.md", summary="", diff_lines=[], link_warnings=[], kind="vault_write")
+    )
     assert handler.get_confirmation() is False
     assert queue.empty()
 

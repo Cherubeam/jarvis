@@ -5,7 +5,7 @@ Generic tool that works with any file in the vault's allowed directories.
 Uses the closure pattern to capture VaultConfig and ConfirmationHandler.
 """
 
-from packages.core.tools.base import ToolDefinition
+from packages.core.tools.base import Capability, ToolDefinition
 from packages.integrations.obsidian.diff import compute_diff
 from packages.integrations.obsidian.vault import STALE_READ_MESSAGE, VaultConfig, changed_since_read, read_note
 from packages.integrations.obsidian.writer import ConfirmationHandler
@@ -87,4 +87,5 @@ def make_suggest_improvements_tool(
             "required": ["path", "improved_content"],
         },
         execute=_suggest,
+        capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
     )

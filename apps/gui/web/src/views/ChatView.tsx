@@ -29,6 +29,11 @@ type StreamEvent =
   | { kind: 'rag'; id: string; query: string; matches: any[] }
   | { kind: 'system'; id: string; text: string; isError?: boolean }
 
+function resolvedText(e: { tool: string; path: string; approved?: boolean }): string {
+  if (e.tool === 'outbound_call') return e.approved ? `Approved · ${e.path}` : `Rejected. ${e.path} was not run.`
+  return e.approved ? `Approved · wrote ${e.path}` : 'Rejected. Nothing written to vault.'
+}
+
 const wsUrl = (() => {
   const { protocol, host } = window.location
   const wsProto = protocol === 'https:' ? 'wss:' : 'ws:'
@@ -435,7 +440,7 @@ export function ChatView({
                   return e.resolved ? (
                     <SystemEvent
                       key={e.id}
-                      e={{ text: e.approved ? `Approved · wrote ${e.path}` : 'Rejected. Nothing written to vault.' }}
+                      e={{ text: resolvedText(e) }}
                       theme={theme}
                       dense={dense}
                     />

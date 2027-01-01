@@ -20,7 +20,7 @@ from mcp.client.streamable_http import streamablehttp_client
 
 from packages.core.settings import MCPServerSettings
 from packages.core.tools.base import ToolDefinition
-from packages.integrations.mcp.bridge import format_call_result, mcp_tools_to_tool_definitions
+from packages.integrations.mcp.bridge import format_call_result, mcp_tools_to_tool_definitions, server_capabilities
 
 logger = logging.getLogger(__name__)
 
@@ -200,6 +200,7 @@ class MCPManager:
                     name,
                     conn.tools,
                     call_fn,
+                    server_capabilities(name, server),
                 )
                 if definitions:
                     tool_group_name = server.tool_group or name

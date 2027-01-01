@@ -35,6 +35,7 @@ from packages.core.pricing import ModelPricing, get_model_pricing
 from packages.core.settings import ContextFilesSettings, ModelsSettings, Settings
 from packages.core.stream_handler import StreamHandler
 from packages.core.tools.base import ToolDefinition
+from packages.core.tools.outbound import check_rule_of_two, confirm_outbound
 from packages.integrations.obsidian.vault import load_vault_config
 from packages.integrations.obsidian.writer import ConfirmationHandler
 from packages.integrations.things3.task_sync import sync_tasks_to_file
@@ -164,7 +165,7 @@ def instantiate_agent(
         raise ValueError(f"AgentMeta {meta.name!r} has no meta_path; cannot instantiate")
     if meta.model:
         model_id = resolve_model(meta.model, models or ModelsSettings()).model_id
-    return agent_from_meta(
+    agent = agent_from_meta(
         meta.meta_path,
         client,
         model_id,
@@ -175,6 +176,8 @@ def instantiate_agent(
         prompt_includes_override=prompt_includes_override,
         model_pinned=bool(meta.model),
     )
+    check_rule_of_two(agent.config.tools)
+    return agent
 
 
 def session_model_source(cli_model: str | None, models: ModelsSettings) -> str:
@@ -420,14 +423,14 @@ def build_session(
     from packages.core.tools.web_fetch import FETCH_URL_TOOL
     from packages.core.tools.web_search import WEB_SEARCH_TOOL
 
-    tool_groups["web_tools"] = [WEB_SEARCH_TOOL, FETCH_URL_TOOL]
+    tool_groups["web_tools"] = confirm_outbound([WEB_SEARCH_TOOL, FETCH_URL_TOOL], confirmation_handler)
     print_system("[Tools] Web search + fetch loaded.")
 
     if settings.readwise.enabled:
         try:
             from packages.core.tools.readwise_tools import make_readwise_tools
 
-            readwise_tools = make_readwise_tools(settings.readwise)
+            readwise_tools = confirm_outbound(make_readwise_tools(settings.readwise), confirmation_handler)
             if readwise_tools:
                 tool_groups["readwise_tools"] = readwise_tools
                 print_system(f"[Tools] {len(readwise_tools)} Readwise tools loaded.")
@@ -466,7 +469,10 @@ def build_session(
             from packages.integrations.mcp import MCPManager
 
             mcp_manager = MCPManager()
-            mcp_tool_groups = mcp_manager.start(settings.mcp.servers)
+            mcp_tool_groups = {
+                group: confirm_outbound(definitions, confirmation_handler)
+                for group, definitions in mcp_manager.start(settings.mcp.servers).items()
+            }
 
             # Servers marked `shared: true` contribute to every agent's
             # toolset instead of forming an opt-in tool group (e.g. the
@@ -529,6 +535,7 @@ def build_session(
             context_files=context_files,
             tasks_file=tasks_file,
         )
+        check_rule_of_two(active_agent.config.tools)
         agent_name = "JARVIS"
 
     model_config = {

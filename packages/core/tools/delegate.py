@@ -73,6 +73,7 @@ def make_delegate_tool(
             "required": ["agent_name", "task"],
         },
         execute=_delegate,
+        capabilities=frozenset(),
         terminal=True,
     )
 
@@ -125,5 +126,6 @@ def make_hand_back_tool(state: HandBackState, other_agents: list[dict[str, Any]]
             "required": ["reason"],
         },
         execute=_hand_back,
+        capabilities=frozenset(),
         terminal=True,
     )
