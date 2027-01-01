@@ -29,6 +29,26 @@ def session_extra_body(models: ModelsSettings, session_id: str) -> dict[str, dic
     return {**models.extra_body, AUTO_MODEL_ID: {**models.extra_body.get(AUTO_MODEL_ID, {}), **auto_body}}
 
 
+# Suite threat model TM-10 (D2): vault and conversation text may leave only on routes that
+# retain nothing and don't train on it. Not configurable on purpose.
+ZDR_PROVIDER: dict[str, Any] = {"zdr": True, "data_collection": "deny"}
+
+
+def zdr_params(model_id: str, provider: dict[str, Any] | None = None) -> dict[str, Any]:
+    """OpenRouter's ``provider`` request field demanding a zero-data-retention route.
+
+    Empty for models not called through OpenRouter: the field is OpenRouter's own.
+    Other preferences in ``provider`` are kept, but can't switch the two ZDR fields off.
+    A model without such a route then fails instead of falling back to another one.
+
+    Completions take it inside ``extra_body``. Embeddings and images must spread it as
+    plain keyword arguments: LiteLLM nests their ``extra_body`` in the JSON, unread.
+    """
+    if infer_provider(model_id) != "openrouter":
+        return {}
+    return {"provider": {**(provider or {}), **ZDR_PROVIDER}}
+
+
 @dataclass
 class ResolvedModel:
     """A fully resolved model ready for LiteLLM routing."""

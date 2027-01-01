@@ -23,6 +23,7 @@ from jinja2 import Template
 
 from packages.core.context_builder import parse_frontmatter
 from packages.core.frontmatter import write_atomic
+from packages.core.model_resolver import zdr_params
 from packages.core.settings import PatternCardImageGenerationSettings
 
 logger = logging.getLogger(__name__)
@@ -808,6 +809,7 @@ def generate_pattern_image(
         prompt=prompt,
         size=config.size,
         n=1,
+        **zdr_params(config.model),
     )
 
     # Extract image data — litellm returns URL or base64

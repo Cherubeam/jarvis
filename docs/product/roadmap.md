@@ -467,7 +467,7 @@ Make the existing system safe to leave running and cheap to extend. Each item is
 - [x] Count native sessions per week and per front end (`environment.client`) from the archive (`paths.conversations_dir`), excluding imports (`metadata.import_source`) — the usage measure from ADR-040: `analyze_costs.py --by sessions` *(S)* ✅ 2026-10-08
 - [x] Read-only monthly spend report from the billed-usage fields, sharing parsing code with the TOK caching baseline (`analyze_costs.py --by spend` / `--by caching`). Run `scripts/backfill_billed_usage.py` first: the last turn of a session stays estimated at exit (see TOK) *(S)* ✅ 2026-10-08
 - [x] Delete the duplicate tool-assembly copy in `apps/cli/main.py` (`_assemble_agent_tools`, `_instantiate_agent`, `_make_agent_vault_tools`); not fully dead: slash commands still used it, now they call `apps/cli/session_factory.py` like `main()` does; `tests/unit/test_cli_agents.py` repointed *(S)* ✅ 2026-10-08
-- [ ] *Deferred 2026-10-09:* Check and document the OpenRouter account data policy (data collection, zero retention, provider allowlist); Auto Router turns let OpenRouter pick the provider. Needs Marco to read the account's policies; blocks no other item *(S)*
+- [ ] *Deferred 2026-10-09:* Check and document the OpenRouter account data policy (data collection, zero retention, provider allowlist); Auto Router turns let OpenRouter pick the provider. *2027-01-01:* each request now demands a [zero-data-retention route](../engineering/deployment.md#zero-data-retention); the account setting and prompt logging are still unchecked. Needs Marco to read the account's policies; blocks no other item *(S)*
 
 *Token impact: neutral-to-negative (budget cap + better tool descriptions reduce waste).*
 

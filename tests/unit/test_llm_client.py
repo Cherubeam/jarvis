@@ -565,6 +565,8 @@ class TestExtraBody:
     """Per-model extra_body is sent on every call path, and only for its model."""
 
     REASONING_OFF: ClassVar[dict[str, Any]] = {"reasoning": {"effort": "none"}}
+    # Sent with every OpenRouter call, whatever the model's own fields (test_zdr_requests.py)
+    ZDR: ClassVar[dict[str, Any]] = {"provider": {"zdr": True, "data_collection": "deny"}}
 
     def _client(self) -> LLMClient:
         return LLMClient(
@@ -586,30 +588,30 @@ class TestExtraBody:
     def test_complete_sends_extra_body_for_configured_model(self):
         with patch("litellm.completion") as mock_completion:
             self._client().complete([{"role": "user", "content": "hello"}])
-            assert mock_completion.call_args[1]["extra_body"] == self.REASONING_OFF
+            assert mock_completion.call_args[1]["extra_body"] == {**self.REASONING_OFF, **self.ZDR}
 
-    def test_complete_omits_extra_body_for_other_model(self):
+    def test_complete_omits_model_fields_for_other_model(self):
         with patch("litellm.completion") as mock_completion:
             self._client().complete([{"role": "user", "content": "hello"}], model="openrouter/other/model")
-            assert "extra_body" not in mock_completion.call_args[1]
+            assert mock_completion.call_args[1]["extra_body"] == self.ZDR
 
     def test_stream_with_tool_detection_sends_extra_body(self):
         with patch("litellm.completion", self._stream_mock()) as mock_completion:
             self._client().stream_with_tool_detection([{"role": "user", "content": "hello"}])
             kwargs = mock_completion.call_args[1]
-            assert kwargs["extra_body"] == self.REASONING_OFF
+            assert kwargs["extra_body"] == {**self.REASONING_OFF, **self.ZDR}
             assert kwargs["stream"] is True
             assert kwargs["stream_options"] == {"include_usage": True}
 
     def test_chat_stream_sends_extra_body(self):
         with patch("litellm.completion", self._stream_mock()) as mock_completion:
             assert list(self._client().chat_stream([{"role": "user", "content": "hello"}])) == ["hi"]
-            assert mock_completion.call_args[1]["extra_body"] == self.REASONING_OFF
+            assert mock_completion.call_args[1]["extra_body"] == {**self.REASONING_OFF, **self.ZDR}
 
     def test_follows_set_model(self):
         client = self._client()
         client.set_model("openrouter/other/model")
         with patch("litellm.completion") as mock_completion:
             client.complete([{"role": "user", "content": "hello"}])
-            assert "extra_body" not in mock_completion.call_args[1]
+            assert mock_completion.call_args[1]["extra_body"] == self.ZDR
             assert mock_completion.call_args[1]["stream"] is False

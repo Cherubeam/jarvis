@@ -108,6 +108,24 @@ OpenRouter otherwise returns as the answer text (see `models.extra_body` in
 [`config/default.yaml`](../../config/default.yaml)). See OpenRouter's reasoning-tokens guide for
 the `reasoning` fields.
 
+### Zero Data Retention
+
+Every request JARVIS sends to an `openrouter/` model (chat, tool loop, jobs, recall embeddings,
+images) carries `provider: {"zdr": true, "data_collection": "deny"}`: OpenRouter may then use only
+endpoints that keep no data and don't train on it. There is no setting to turn this off. Other
+`provider` preferences in `models.extra_body` are kept.
+
+- **A model without such a route fails** with a 404 from OpenRouter instead of falling back.
+  OpenRouter lists the routes at <https://openrouter.ai/api/v1/endpoints/zdr>. On 2027-01-01 it had
+  none for `qwen/qwen3.5-flash-02-23`, which nothing selects by default any more.
+- **Not covered: models called without OpenRouter** (`anthropic/…`, `openai/…`, `gemini/…`). The
+  field is OpenRouter's own; the provider's terms apply. That includes the default pattern-card
+  image model, `gemini/imagen-4.0-generate-001`, which is off by default. Google's Gemini API
+  offers no per-request ZDR and
+  [logs prompts for abuse monitoring for 55 days](https://ai.google.dev/gemini-api/docs/usage-policies)
+  (read 2027-01-01 from a copy of 2026-11-01). Its prompt can quote a pattern note's intent or
+  problem, so leave it off, or write the prompts to a file with `generate_image_prompts`.
+
 ### OpenRouter Auto Router (opt-in)
 
 Let OpenRouter pick the model per turn instead of `models.default` and JARVIS's own routing: set
