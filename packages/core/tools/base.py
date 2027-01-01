@@ -4,7 +4,16 @@ Tool interface and registry for JARVIS function calling.
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Any
+
+
+class Capability(StrEnum):
+    """What a tool can do to private data (suite threat model §7, Agents Rule of Two)."""
+
+    UNTRUSTED_INPUT = "untrusted_input"  # [A] returns text that someone else can write
+    PRIVATE_DATA = "private_data"  # [B] reads the vault, the archive or the data homes
+    OUTBOUND = "outbound"  # [C] sends data out or changes something outside JARVIS's own store
 
 
 @dataclass
@@ -16,6 +25,9 @@ class ToolDefinition:
     parameters: dict[str, Any]  # JSON Schema for the tool's arguments
     execute: Callable[..., str]
     terminal: bool = False  # If True, skip streaming after this tool fires
+    # None = nobody said: check_rule_of_two() then assumes all three
+    capabilities: frozenset[Capability] | None = None
+    confirmed: bool = False  # A person approves each call, so OUTBOUND doesn't count as [C]
 
     def to_litellm_format(self) -> dict[str, Any]:
         """Convert to LiteLLM/OpenAI function-calling format."""

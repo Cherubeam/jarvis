@@ -30,6 +30,7 @@ class VaultDiff:
     diff_lines: list[DiffLine] = field(default_factory=list)
     summary: str = ""
     link_warnings: list[str] = field(default_factory=list)
+    kind: str = "vault_write"  # or "outbound_call": file_path is then the tool, the lines its arguments
 
 
 # URLs, [[wikilinks]] and markdown link targets — the spans a full-file rewrite

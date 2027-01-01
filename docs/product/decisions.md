@@ -3061,7 +3061,7 @@ importers. Indexes are unchanged; they store conversation IDs, not paths.
 ## ADR-042: Personal Intelligence over HTTP, Not MCP
 
 **Date**: 2026-10-28
-**Status**: Accepted
+**Status**: Accepted — the residual risk it accepts for `fetch_url` is superseded by [ADR-045](#adr-045-outbound-tools-need-approval-per-call) (2027-01-01)
 
 ### Context
 
@@ -3290,3 +3290,90 @@ agent that also reads untrusted web pages.
 
 ### Related ADRs
 - ADR-037 (Things 3 via a Shortcut, Read-Only)
+
+---
+
+## ADR-045: Outbound Tools Need Approval per Call
+
+**Date**: 2027-01-01
+**Status**: Accepted — supersedes the `fetch_url` risk acceptance in ADR-042
+
+### Context
+
+The main agent reads untrusted text (web pages, saved articles), holds private
+data (the vault, and past conversations through Cortex) and could send data out
+without asking. A poisoned page could make it put private text into a URL and
+call `fetch_url`, or `save_to_reader`, which makes Readwise fetch that URL
+(suite threat model T4.1, T4.2; OWASP LLM01, LLM06, ASI01, ASI02). The
+researcher and the reading assistant had the same mix, because every agent gets
+Cortex. ADR-042 accepted this for `fetch_url` while Marco is present.
+`fetch_url` also followed redirects to any address, including Cortex on
+loopback and the LAN (T8.2).
+
+### Decision
+
+Marco's answer to threat model Q4: keep the tools, confirm each call.
+
+- **Approval per call** for `fetch_url`, `save_to_reader`,
+  `tag_readwise_document` and `move_readwise_document`, for every agent. The
+  prompt shows the exact arguments: the whole URL, with invisible and control
+  characters spelled out (EU AI Act Art. 14, human oversight).
+- **The existing `ConfirmationHandler` interface is reused unchanged.** An outbound call
+  is a `VaultDiff` of kind `outbound_call` whose lines are the arguments. One
+  wrapper, `confirm_outbound()`, covers all tools; the CLI prompt and the GUI
+  card stay the same.
+- **Fails closed.** No answer in 10 minutes, no connected client, end of input,
+  Ctrl-C or an error in the prompt: the call doesn't run.
+- **Capability tags and a check.** Every tool says whether it is
+  `untrusted_input`, `private_data` or `outbound`. Building an agent with all
+  three and an unconfirmed outbound tool fails. A tool without tags counts as
+  all three. A snapshot test records each agent's tools.
+- **MCP servers** declare `capabilities`; without them each call asks. The
+  server named `cortex` counts as reading only, so existing configs keep working.
+- **Egress guard** for `fetch_url` (TM-13), copied with its tests from
+  personal-intelligence: public addresses only, checked after DNS and on every
+  redirect, connected to the checked address. Copied, not imported, because the
+  apps share no package.
+
+### What doesn't count as outbound
+
+- **Calls to model providers** (chat, embeddings, card images): covered by the
+  data policy in TM-10, not by a prompt per call.
+- **`track_recommendation` and card files**: written to JARVIS's own store. A
+  tracked item reaches a prompt only after Marco has reviewed it.
+
+### Open
+
+- **`web_search` still runs unconfirmed**, as the one named exception
+  (`ACCEPTED_UNCONFIRMED`). Only search engines see the query, so a page can't
+  collect it. But `ddgs` in its default mode sends each query to two or more
+  engines picked at random from a list that includes Yandex. Marco decides
+  between accepting this (pinned to one engine) and confirming it.
+- **`search_conversations` still reaches every agent** (TM-17). Marco decides
+  which agents keep it.
+
+### Alternatives Considered
+
+- **Remove web tools from agents with private data** (TM-12 as written). Needs
+  a separate research agent, which doesn't exist for JARVIS yet.
+- **An allowlist of domains.** Doesn't fit research, and an allowed site can
+  still carry data in its URL.
+- **A second confirmation interface for tool calls.** More code in the CLI and
+  GUI for the same yes or no.
+
+### Consequences
+
+- Reading three pages means three prompts. If that leads to clicking yes
+  unread, the control is worth little (ASI09): then move web reading to an
+  isolated research agent instead of loosening the prompt.
+- Approval covers the URL shown. The site may redirect to another public
+  address, which isn't asked about again.
+- Readwise tag and move prompts show the document id, not its title.
+- Pages served on the LAN or loopback can't be fetched any more.
+- Known limit: the guard's size cap counts decompressed bytes, chunk by chunk.
+- The morning briefing is not affected: one model call, no tools.
+
+### Related ADRs
+- ADR-039 (Retire the Developer Agent) — untrusted text and acting tools in one agent
+- ADR-042 (Personal Intelligence over HTTP, Not MCP) — the acceptance this replaces
+- ADR-044 (Things MCP Server, Read-Only Through a Tool Allowlist)

@@ -10,13 +10,26 @@ from typing import Any
 
 from mcp import types
 
-from packages.core.tools.base import ToolDefinition
+from packages.core.settings import MCPServerSettings
+from packages.core.tools.base import Capability, ToolDefinition
+
+# Cortex only reads the vault and the archive, and local.yaml files from before the
+# `capabilities` setting don't say so.
+_CORTEX = frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA})
+
+
+def server_capabilities(server_name: str, server: MCPServerSettings) -> frozenset[Capability] | None:
+    """What a server's tools can do; None when nobody said, which counts as everything."""
+    if server.capabilities is not None:
+        return frozenset(Capability(c) for c in server.capabilities)
+    return _CORTEX if server_name == "cortex" else None
 
 
 def mcp_tools_to_tool_definitions(
     server_name: str,
     mcp_tools: list[types.Tool],
     call_fn: Callable[[str, dict[str, Any]], str],
+    capabilities: frozenset[Capability] | None = None,
 ) -> list[ToolDefinition]:
     """Convert MCP Tool objects to JARVIS ToolDefinition instances.
 
@@ -25,6 +38,7 @@ def mcp_tools_to_tool_definitions(
         mcp_tools: Tools discovered via session.list_tools().
         call_fn: Synchronous callable(tool_name, arguments) -> str
                  that executes the tool (bound to MCPManager.call_tool_sync).
+        capabilities: See server_capabilities().
 
     Returns:
         List of ToolDefinition instances with namespaced names.
@@ -40,6 +54,7 @@ def mcp_tools_to_tool_definitions(
                 or f"MCP tool '{tool.name}' from server '{server_name}'.",  # pragma: no mutate
                 parameters=tool.inputSchema,
                 execute=execute,
+                capabilities=capabilities,
             )
         )
     return definitions

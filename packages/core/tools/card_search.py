@@ -90,4 +90,5 @@ def make_card_search_tool(
             "required": ["query"],
         },
         execute=_search,
+        capabilities=frozenset(),
     )

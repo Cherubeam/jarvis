@@ -138,6 +138,7 @@ class TestHandleAgentCommand:
 
         with patch("apps.cli.session_factory.agent_from_meta") as mock_factory:
             mock_agent = Mock()
+            mock_agent.config.tools = []
             mock_agent.run.return_value = _make_stream_result()
             mock_factory.return_value = mock_agent
 
@@ -177,6 +178,7 @@ class TestHandleAgentCommand:
 
         with patch("apps.cli.session_factory.agent_from_meta") as mock_factory:
             mock_agent = Mock()
+            mock_agent.config.tools = []
             mock_agent.run.return_value = stream_result
             mock_factory.return_value = mock_agent
 
@@ -210,6 +212,7 @@ class TestHandleAgentCommand:
             description="Search",
             parameters={"type": "object", "properties": {}},
             execute=lambda: "r",
+            capabilities=frozenset(),
         )
 
         registry = {
@@ -224,6 +227,7 @@ class TestHandleAgentCommand:
 
         with patch("apps.cli.session_factory.agent_from_meta") as mock_factory:
             mock_agent = Mock()
+            mock_agent.config.tools = []
             mock_agent.run.return_value = _make_stream_result()
             mock_factory.return_value = mock_agent
 
@@ -263,7 +267,7 @@ class TestHandleAgentCommand:
             patch("apps.cli.main._run_agent_session") as mock_session,
             patch("apps.cli.session_factory.agent_from_meta") as mock_factory,
         ):
-            mock_factory.return_value = Mock()
+            mock_factory.return_value = Mock(config=Mock(tools=[]))
             result = _handle_agent_command(
                 "/tactics",
                 "",
@@ -289,7 +293,7 @@ class TestHandleAgentCommand:
 
         with (
             patch("apps.cli.main._run_agent_session") as mock_session,
-            patch("apps.cli.session_factory.agent_from_meta", return_value=Mock()),
+            patch("apps.cli.session_factory.agent_from_meta", return_value=Mock(config=Mock(tools=[]))),
         ):
             _handle_agent_command(
                 "/tactics", "", Mock(), Mock(), Mock(), "model", registry, session=Mock(), hand_back=state
@@ -310,7 +314,7 @@ class TestHandleAgentCommand:
 
         with (
             patch("apps.cli.main._run_agent_session") as mock_session,
-            patch("apps.cli.session_factory.agent_from_meta", return_value=Mock()),
+            patch("apps.cli.session_factory.agent_from_meta", return_value=Mock(config=Mock(tools=[]))),
         ):
             _handle_agent_command(
                 "/tactics", "", Mock(), Mock(), Mock(), "model", registry, session=Mock(), hand_back=HandBackState()
@@ -685,6 +689,7 @@ class TestInstantiateAgent:
             description="test",
             parameters={"type": "object", "properties": {}},
             execute=lambda: "ok",
+            capabilities=frozenset(),
         )
 
         meta = AgentMeta(
@@ -755,6 +760,7 @@ class TestInstantiateAgent:
 
         with patch("apps.cli.session_factory.agent_from_meta") as mock_factory:
             mock_agent = Mock()
+            mock_agent.config.tools = []
             mock_agent.run.return_value = _make_stream_result()
             mock_factory.return_value = mock_agent
 

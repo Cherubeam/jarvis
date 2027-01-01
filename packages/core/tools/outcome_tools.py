@@ -138,6 +138,7 @@ def make_outcome_tools(
                 "required": ["what", "why", "revisit_in"],
             },
             execute=_track_recommendation,
+            capabilities=frozenset(),  # a file in JARVIS's own store; reaches a prompt only once reviewed
         )
     )
     return tools

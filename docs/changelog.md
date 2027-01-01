@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security — Tools that send data out ask first (2027-01-01)
+
+- `fetch_url`, `save_to_reader`, `tag_readwise_document` and
+  `move_readwise_document` need your approval on every call, in the CLI and the
+  GUI. The prompt shows the whole URL or the exact change; without an answer the
+  call doesn't run (human oversight, EU AI Act Art. 14; OWASP LLM01, LLM06,
+  ASI01, ASI02). [ADR-045](product/decisions.md#adr-045-outbound-tools-need-approval-per-call)
+  replaces the risk ADR-042 accepted.
+- **Behaviour change:** MCP servers ask before every call unless their new
+  `capabilities` setting says they don't send data out. `cortex` is exempt; for
+  `things`, add the line from the [setup](engineering/deployment.md#example-things-3-read-only).
+- `fetch_url` reaches public addresses only, also after a redirect: no loopback,
+  LAN, tailnet or link-local (suite threat model TM-13). The guard and its tests
+  are copied from personal-intelligence.
+- Every tool is tagged with what it can do. An agent that could read untrusted
+  text and private data and send data out unasked isn't built (TM-12); a snapshot
+  test lists each agent's tools. `web_search` is the one exception, pending a
+  decision.
+- The GUI approval card wraps long lines, so a long URL can't run off screen.
+
 ### Added — Tool allowlist for MCP servers, and Things lookups (2027-01-01)
 
 - `mcp.servers.<name>.allowed_tools` limits which of a server's tools JARVIS

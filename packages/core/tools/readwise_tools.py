@@ -7,7 +7,7 @@ Uses the Readwise CLI subprocess wrapper for data access.
 import logging
 
 from packages.core.settings import ReadwiseSettings
-from packages.core.tools.base import ToolDefinition
+from packages.core.tools.base import Capability, ToolDefinition
 from packages.integrations.readwise.client import ReadwiseClient, is_cli_available
 
 logger = logging.getLogger(__name__)
@@ -71,6 +71,7 @@ def make_readwise_tools(readwise: ReadwiseSettings) -> list[ToolDefinition]:
                 "required": ["query"],
             },
             execute=_search_reading_list,
+            capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
         )
     )
 
@@ -97,6 +98,7 @@ def make_readwise_tools(readwise: ReadwiseSettings) -> list[ToolDefinition]:
                 "required": ["query"],
             },
             execute=_search_highlights,
+            capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
         )
     )
 
@@ -123,6 +125,7 @@ def make_readwise_tools(readwise: ReadwiseSettings) -> list[ToolDefinition]:
                 "required": ["document_id"],
             },
             execute=_get_document_details,
+            capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
         )
     )
 
@@ -149,6 +152,7 @@ def make_readwise_tools(readwise: ReadwiseSettings) -> list[ToolDefinition]:
                 "required": ["url"],
             },
             execute=_save_to_reader,
+            capabilities=frozenset({Capability.OUTBOUND}),
         )
     )
 
@@ -178,6 +182,7 @@ def make_readwise_tools(readwise: ReadwiseSettings) -> list[ToolDefinition]:
                 "required": ["document_id", "tags"],
             },
             execute=_tag_document,
+            capabilities=frozenset({Capability.OUTBOUND}),
         )
     )
 
@@ -208,6 +213,7 @@ def make_readwise_tools(readwise: ReadwiseSettings) -> list[ToolDefinition]:
                 "required": ["document_id", "location"],
             },
             execute=_move_document,
+            capabilities=frozenset({Capability.OUTBOUND}),
         )
     )
 

@@ -28,7 +28,7 @@ WATCHDOG_S = 3.0
 
 def _diff(path: str) -> SimpleNamespace:
     """Just enough of a VaultDiff for WebConfirmationHandler to emit a card."""
-    return SimpleNamespace(file_path=path, summary=f"write {path}", diff_lines=[], link_warnings=[])
+    return SimpleNamespace(file_path=path, summary=f"write {path}", diff_lines=[], link_warnings=[], kind="vault_write")
 
 
 def _install_turn(monkeypatch: pytest.MonkeyPatch, paths: list[str], results: list[bool]) -> None:

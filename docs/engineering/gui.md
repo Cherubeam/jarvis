@@ -154,9 +154,11 @@ Server → client events (each a JSON object with a `type` discriminator):
   `ToolResult` event pairs with its `ToolCallStarted`.
 - `delegation { id, from, to, reason }` — JARVIS → specialist.
 - `approval_pending { id, tool, agent, path, diff, summary, link_warnings }` —
-  vault-write diff awaiting user decision. `link_warnings` lists URLs and link
+  vault-write diff or outbound tool call awaiting user decision. `tool` is
+  `vault_write` or `outbound_call`; for the latter `path` is the tool's name and
+  `diff` its exact arguments, one per line. `link_warnings` lists URLs and link
   targets present in only one version; the card shows them above the diff.
-  Client must respond with `approval_decision`. Every write gets its own card
+  Client must respond with `approval_decision`. Every write or call gets its own card
   and id, also within one turn; an approval nobody answers is rejected after 10
   minutes (`APPROVAL_TIMEOUT_S` in `confirmation.py`). The turn runs as its own
   task, so `approval_decision` and `cancel` are read while it is running.

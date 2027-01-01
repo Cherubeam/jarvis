@@ -218,11 +218,16 @@ tools plus a fixed list of groups (`jarvis_tools` in `build_session()`,
 | `sse` | `url` | Remote servers with Server-Sent Events |
 | `streamable_http` | `url` | Remote servers with HTTP streaming |
 
-**Limiting a server's tools:** JARVIS runs MCP tools without asking first. For a server that can
+**Saying what a server can do:** `capabilities` lists any of `untrusted_input` (returns text others
+can write), `private_data` and `outbound` (sends data out or changes something). With `outbound`,
+JARVIS asks before each call and shows its arguments. **Without the key JARVIS assumes all three and
+asks every time**; only the server named `cortex` counts as reading only. Why: [ADR-045](../product/decisions.md#adr-045-outbound-tools-need-approval-per-call).
+
+**Limiting a server's tools:** For a server that can
 change or delete things, list the tools it may use in `allowed_tools`; the others are never loaded.
 Names must match exactly. Without the key every tool loads, so check the count in the `[MCP]` line.
 
-Optional fields for all transports: `tool_group`, `shared`, `allowed_tools`, `timeout_seconds`; `headers` (SSE/HTTP
+Optional fields for all transports: `tool_group`, `shared`, `allowed_tools`, `capabilities`, `timeout_seconds`; `headers` (SSE/HTTP
 only); `env`, `cwd` (stdio only). The schema with descriptions is `MCPServerSettings` in
 [`packages/core/settings.py`](../../packages/core/settings.py).
 
@@ -278,6 +283,7 @@ mcp:
       command: /Applications/Things3.app/Contents/MacOS/thingscli
       args: ["mcp"]
       allowed_tools: [FindItems, GetListContents]
+      capabilities: [untrusted_input, private_data]   # reads only, so no approval per lookup
 ```
 
 Keep the name `things` and leave `shared` off: that group goes to the JARVIS orchestrator only. What

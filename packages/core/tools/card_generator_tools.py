@@ -16,7 +16,7 @@ from packages.core.card_renderer import (
     list_vault_patterns,
 )
 from packages.core.settings import PatternCardImageGenerationSettings
-from packages.core.tools.base import ToolDefinition
+from packages.core.tools.base import Capability, ToolDefinition
 from packages.integrations.obsidian.vault import VaultConfig
 
 
@@ -107,6 +107,7 @@ def make_card_generator_tools(
             "required": ["pattern_name"],
         },
         execute=_generate_card,
+        capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
     )
 
     # --- generate_deck ---
@@ -188,6 +189,7 @@ def make_card_generator_tools(
             "required": [],
         },
         execute=_generate_deck,
+        capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
     )
 
     # --- generate_image_prompts (Track A) ---
@@ -244,6 +246,7 @@ def make_card_generator_tools(
             "required": [],
         },
         execute=_generate_image_prompts,
+        capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.PRIVATE_DATA}),
     )
 
     return [generate_card_tool, generate_deck_tool, generate_prompts_tool]

@@ -2,9 +2,9 @@ import { JARVIS_FONTS, type Theme } from '../../lib/tokens'
 import type { DiffLine } from '../../lib/types'
 import { Row } from './Row'
 
-/** A vault write waiting for a decision. Set off by a rule above and below
- *  instead of a box; the file path leads, the diff follows, the two buttons
- *  close it. Who asked and the change summary sit in the margin. */
+/** A vault write or an outbound tool call waiting for a decision. Set off by a rule above and below
+ *  instead of a box; the file path (or tool) leads, the diff (or the
+ *  call's exact arguments) follows, the two buttons close it. Who asked and the change summary sit in the margin. */
 export function ApprovalEvent({
   e,
   theme,
@@ -26,13 +26,13 @@ export function ApprovalEvent({
       margin={
         <div style={{ paddingTop: 10 }}>
           <div>waits for you</div>
-          <div>{e.agent} · vault_write</div>
+          <div>{e.agent} · {e.tool}</div>
           <div>{e.summary}</div>
         </div>
       }
     >
       <section
-        aria-label="Vault write waiting for approval"
+        aria-label={e.tool === 'outbound_call' ? 'Outbound call waiting for approval' : 'Vault write waiting for approval'}
         style={{
           borderTop: `1px solid ${theme.textPrimary}`,
           borderBottom: `1px solid ${theme.border}`,
@@ -60,7 +60,7 @@ export function ApprovalEvent({
             const fg = line.kind === 'add' ? theme.add : line.kind === 'del' ? theme.del : theme.textSecondary
             const glyph = line.kind === 'add' ? '+ ' : line.kind === 'del' ? '- ' : '  '
             return (
-              <div key={i} style={{ background: bg, padding: '1px 10px', color: fg, whiteSpace: 'pre-wrap' }}>
+              <div key={i} style={{ background: bg, padding: '1px 10px', color: fg, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
                 <span style={{ userSelect: 'none' }}>{glyph}</span>
                 {line.text || ' '}
               </div>

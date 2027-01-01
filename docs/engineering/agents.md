@@ -73,6 +73,12 @@ MCP server tool groups are registered dynamically from `config/local.yaml` under
 
 ---
 
+### What each tool can do
+
+Which agent holds which tool, and whether it reads untrusted text, reads private data or sends data out, is recorded in one tested snapshot: [`tests/unit/test_agent_tools_snapshot.py`](../../tests/unit/test_agent_tools_snapshot.py). `fetch_url`, `save_to_reader`, `tag_readwise_document` and `move_readwise_document` ask for approval on every call, for every agent ([ADR-045](../product/decisions.md#adr-045-outbound-tools-need-approval-per-call)).
+
+---
+
 ## Agent Architecture Notes
 
 Only JarvisAgent is implemented as a Python class (custom delegation routing, conversation context management, live-note handling). All delegate agents are data-driven via `meta.yaml` + `prompts/system.md` and are discovered automatically from `packages/agents/`.

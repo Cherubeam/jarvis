@@ -7,7 +7,7 @@ All errors are returned as strings so the LLM can reason about failures.
 
 from ddgs import DDGS
 
-from packages.core.tools.base import ToolDefinition
+from packages.core.tools.base import Capability, ToolDefinition
 
 _MAX_RESULTS = 10
 _MAX_OUTPUT_CHARS = 4_000
@@ -60,4 +60,5 @@ WEB_SEARCH_TOOL = ToolDefinition(
         "required": ["query"],
     },
     execute=_search_web,
+    capabilities=frozenset({Capability.UNTRUSTED_INPUT, Capability.OUTBOUND}),
 )
