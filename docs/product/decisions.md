@@ -3279,11 +3279,11 @@ agent that also reads untrusted web pages.
 
 - Any task JARVIS looks up goes to the model provider, not just the three lists.
 - The allowlist fails open if the key is missing or misspelled: all tools load.
-  The `[MCP]` startup line shows the count.
-- Not confirmed: the tool names come from a third-party project
-  ([cjse/things3-mcp](https://github.com/cjse/things3-mcp)), since Things'
-  documentation doesn't list them, and JARVIS hasn't been run against the real
-  server. A wrong name is logged and loads nothing.
+  The `[MCP]` startup line shows the count per server.
+- Things' documentation doesn't list the tool names; they came from a
+  third-party project ([cjse/things3-mcp](https://github.com/cjse/things3-mcp)).
+  Marco confirmed on 2027-01-01 that exactly these two load and that a lookup
+  works. If the beta renames one, JARVIS logs it and doesn't load it.
 
 ### Sources
 - [Using AI Apps with Things (Beta)](https://culturedcode.com/things/support/articles/8842121/), read 2026-12-28

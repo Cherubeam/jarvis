@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ([setup](engineering/deployment.md#example-things-3-read-only),
   [ADR-044](product/decisions.md#adr-044-things-mcp-server-read-only-through-a-tool-allowlist)).
   The Shortcut still provides the startup task list.
+- The `[MCP]` startup line shows the tool count per server and names a server
+  that failed to connect, instead of one total.
 
 ### Changed — The GUI gets the "Journal" look (2026-11-21)
 

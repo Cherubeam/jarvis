@@ -215,15 +215,16 @@ class TestAllowedTools:
         assert set(tools) == {"mcp_things__FindItems", "mcp_things__DeleteItems"}
 
     def test_only_listed_tools_load_and_work(self, start, caplog):
-        _, tools = start(allowed_tools=["FindItems"])
+        manager, tools = start(allowed_tools=["FindItems"])
         assert set(tools) == {"mcp_things__FindItems"}
+        assert manager.tool_counts == {"things": 1}
         assert tools["mcp_things__FindItems"].execute(query="milk") == "found milk"
         assert "doesn't offer" not in caplog.text
 
     def test_empty_list_loads_nothing(self, start):
         manager, tools = start(allowed_tools=[])
         assert tools == {}
-        assert manager.connected_count == 1
+        assert manager.tool_counts == {"things": 0}
 
     def test_call_to_unlisted_tool_is_refused(self, start):
         manager, _ = start(allowed_tools=["FindItems"])
@@ -296,7 +297,7 @@ class TestMCPManager:
         assert "good_tools" in result
         assert "bad_tools" not in result
         assert len(result["good_tools"]) == 1
-        assert manager.connected_count == 1
+        assert manager.tool_counts == {"good": 1}
 
         manager.shutdown()
 

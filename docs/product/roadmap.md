@@ -124,7 +124,7 @@ Sep 4 · Oct 2 (to 2026-10-08). Imported conversations are not counted.
 - [x] 5-minute task cache to optimize performance
 - [x] Grouped markdown output (area > project > tasks)
 - [x] ~~Write tools (`create_task`, `complete_task`, `update_task`)~~ — removed 2026-09-28: read-only for now (ADR-037). Revisit via the Things URL scheme with the auth token in `.env` when writes are wanted
-- [x] Read-only lookups through Things' own MCP server, with a per-server tool allowlist (ADR-044). Not yet run against Things itself
+- [x] Read-only lookups through Things' own MCP server, with a per-server tool allowlist (ADR-044). Confirmed against Things on 2027-01-01
 - [ ] Replace the Shortcut with the Things MCP server. **Trigger:** the server leaves beta and the lookups have proven reliable
 - [ ] Shrink the task context: Things tasks are ~51% of the system prompt (~3,600 of ~7,100 tokens, 2026-09-28) and go out with every request. Task IDs dropped (~19% of `tasks.md`); next, if still too big: limit Upcoming to the next 14 days, then shorter notes (notes are ~39%) in `format_tasks_as_markdown` (`packages/integrations/things3/task_sync.py`)
 - [ ] Things from a host other than the Things Mac (MCP over HTTP, or a scheduled export to a shared volume). **Trigger:** JARVIS runs off the Mac (e.g. in a container)
