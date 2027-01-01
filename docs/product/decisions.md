@@ -3346,8 +3346,9 @@ Marco's answer to threat model Q4: keep the tools, confirm each call.
 
 - **`web_search` still runs unconfirmed**, as the one named exception
   (`ACCEPTED_UNCONFIRMED`). Only search engines see the query, so a page can't
-  collect it. But `ddgs` in its default mode sends each query to two or more
-  engines picked at random from a list that includes Yandex. Marco decides
+  collect it. But `ddgs` 9.11.4 in its default mode always asks
+  Wikipedia and Grokipedia, then, until it has enough results, more engines in
+  random order (Brave, DuckDuckGo, Google, Mojeek, Yahoo, Yandex). Marco decides
   between accepting this (pinned to one engine) and confirming it.
 - **`search_conversations` still reaches every agent** (TM-17). Marco decides
   which agents keep it.
