@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added — Tool allowlist for MCP servers, and Things lookups (2027-01-01)
+
+- `mcp.servers.<name>.allowed_tools` limits which of a server's tools JARVIS
+  loads and may call. Unset keeps the old behaviour (all tools). A listed
+  name the server doesn't offer is logged as a warning.
+- The orchestrator picks up the tool group `things`, so Things 3.26's own MCP
+  server can be added read-only
+  ([setup](engineering/deployment.md#example-things-3-read-only),
+  [ADR-044](product/decisions.md#adr-044-things-mcp-server-read-only-through-a-tool-allowlist)).
+  The Shortcut still provides the startup task list.
+
 ### Changed — The GUI gets the "Journal" look (2026-11-21)
 
 - A restyle of the existing views; no view, route or behaviour was added or

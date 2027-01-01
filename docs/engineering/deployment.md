@@ -218,7 +218,11 @@ tools plus a fixed list of groups (`jarvis_tools` in `build_session()`,
 | `sse` | `url` | Remote servers with Server-Sent Events |
 | `streamable_http` | `url` | Remote servers with HTTP streaming |
 
-Optional fields for all transports: `tool_group`, `shared`, `timeout_seconds`; `headers` (SSE/HTTP
+**Limiting a server's tools:** JARVIS runs MCP tools without asking first. For a server that can
+change or delete things, list the tools it may use in `allowed_tools`; the others are never loaded.
+Names must match exactly. Without the key every tool loads, so check the count in the `[MCP]` line.
+
+Optional fields for all transports: `tool_group`, `shared`, `allowed_tools`, `timeout_seconds`; `headers` (SSE/HTTP
 only); `env`, `cwd` (stdio only). The schema with descriptions is `MCPServerSettings` in
 [`packages/core/settings.py`](../../packages/core/settings.py).
 
@@ -258,12 +262,36 @@ setting for it: `cortex-mcp` reads the same token as the service (`$CORTEX_API_T
 `GET /api/settings` returns that block (threat model T2.3, TM-07). If the tools report that Cortex
 refused the token, one of the two processes has `$CORTEX_API_TOKEN` set and the other doesn't.
 
+### Example: Things 3 (read-only)
+
+Things 3.26 or later ships a local MCP server (public beta), so JARVIS can look up any to-do,
+project, area or tag. The server itself has full write access; `allowed_tools` keeps JARVIS
+read-only ([ADR-044](../product/decisions.md#adr-044-things-mcp-server-read-only-through-a-tool-allowlist)).
+Turn the local server on in Things under Settings → Advanced, then declare it:
+
+```yaml
+mcp:
+  enabled: true
+  servers:
+    things:
+      transport: stdio
+      command: /Applications/Things3.app/Contents/MacOS/thingscli
+      args: ["mcp"]
+      allowed_tools: [FindItems, GetListContents]
+```
+
+Keep the name `things` and leave `shared` off: that group goes to the JARVIS orchestrator only. What
+it looks up is sent to the model provider. The startup task list still comes from the
+[Shortcut](#things-3).
+
 ### Troubleshooting MCP
 
 - If a server fails to connect at startup, JARVIS logs a warning and continues — other servers and
   native tools are unaffected.
 - If a tool call fails at runtime, the error is returned to the LLM as tool output so it can adapt.
 - stdio servers need the command on your `PATH` (e.g. `npx` requires Node.js).
+- `doesn't offer these allowed_tools` in the log means a name is misspelled or the server renamed the
+  tool.
 - To verify which tools loaded, check the `[MCP]` line in the startup output.
 
 ---

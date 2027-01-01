@@ -312,6 +312,14 @@ class TestMCPServerSettings:
         s = MCPServerSettings(transport="stdio", command="uv", shared=True)
         assert s.shared is True
 
+    def test_allowed_tools_defaults_to_none(self) -> None:
+        s = MCPServerSettings(transport="stdio", command="uv")
+        assert s.allowed_tools is None
+
+    def test_allowed_tools_keeps_empty_list_distinct_from_unset(self) -> None:
+        s = MCPServerSettings(transport="stdio", command="uv", allowed_tools=[])
+        assert s.allowed_tools == []
+
     def test_sse_requires_url(self) -> None:
         with pytest.raises(ValidationError) as exc:
             MCPServerSettings(transport="sse")

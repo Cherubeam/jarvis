@@ -1,5 +1,6 @@
 """Tests for MCP client connection lifecycle and MCPManager."""
 
+import sys
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -165,6 +166,75 @@ class TestMCPConnection:
 
         assert conn.connected is False
         assert conn.session is None
+
+
+# A real stdio MCP server, so the allowlist is checked against the actual protocol.
+_SERVER_SOURCE = """
+from mcp.server.fastmcp import FastMCP
+
+server = FastMCP("fake-things")
+
+
+@server.tool()
+def FindItems(query: str) -> str:
+    return f"found {query}"
+
+
+@server.tool()
+def DeleteItems(ids: str) -> str:
+    return f"deleted {ids}"
+
+
+server.run()
+"""
+
+
+@pytest.mark.unit
+class TestAllowedTools:
+    """``allowed_tools`` decides which of a server's tools JARVIS can see and call."""
+
+    @pytest.fixture
+    def start(self, tmp_path):
+        script = tmp_path / "fake_server.py"
+        script.write_text(_SERVER_SOURCE)
+        managers: list[MCPManager] = []
+
+        def _start(**overrides):
+            manager = MCPManager()
+            managers.append(manager)
+            settings = _make_stdio_settings(command=sys.executable, args=[str(script)], **overrides)
+            groups = manager.start({"things": settings})
+            return manager, {tool.name: tool for tool in groups.get("things", [])}
+
+        yield _start
+        for manager in managers:
+            manager.shutdown()
+
+    def test_unset_loads_every_tool(self, start):
+        _, tools = start()
+        assert set(tools) == {"mcp_things__FindItems", "mcp_things__DeleteItems"}
+
+    def test_only_listed_tools_load_and_work(self, start, caplog):
+        _, tools = start(allowed_tools=["FindItems"])
+        assert set(tools) == {"mcp_things__FindItems"}
+        assert tools["mcp_things__FindItems"].execute(query="milk") == "found milk"
+        assert "doesn't offer" not in caplog.text
+
+    def test_empty_list_loads_nothing(self, start):
+        manager, tools = start(allowed_tools=[])
+        assert tools == {}
+        assert manager.connected_count == 1
+
+    def test_call_to_unlisted_tool_is_refused(self, start):
+        manager, _ = start(allowed_tools=["FindItems"])
+        result = manager.call_tool_sync("things", "DeleteItems", {"ids": "1"})
+        assert result.startswith("Error")
+        assert "'DeleteItems' is not in allowed_tools for MCP server 'things'" in result
+
+    def test_unknown_names_are_reported_and_match_is_exact(self, start, caplog):
+        _, tools = start(allowed_tools=["finditems", "FindItems"])
+        assert set(tools) == {"mcp_things__FindItems"}
+        assert "MCP server 'things' doesn't offer these allowed_tools: finditems" in caplog.text
 
 
 @pytest.mark.unit
