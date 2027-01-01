@@ -172,9 +172,9 @@ class MCPManager:
         self._thread: threading.Thread | None = None
 
     @property
-    def connected_count(self) -> int:
-        """Number of servers that connected in ``start()``."""
-        return len(self._connections)
+    def tool_counts(self) -> dict[str, int]:
+        """Tools loaded per server that connected in ``start()``; failed servers are absent."""
+        return {name: len(conn.tools) for name, conn in self._connections.items()}
 
     def start(self, servers: dict[str, MCPServerSettings]) -> dict[str, list[ToolDefinition]]:
         """Start the background event loop, connect to all servers, return tool groups.

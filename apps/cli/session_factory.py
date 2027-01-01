@@ -32,7 +32,7 @@ from packages.core.llm_client import LLMClient
 from packages.core.memory import ConversationLogger, generate_conversation_id, hash_content
 from packages.core.model_resolver import collect_api_keys, get_api_key, resolve_model, session_extra_body
 from packages.core.pricing import ModelPricing, get_model_pricing
-from packages.core.settings import ContextFilesSettings, ModelsSettings, Settings
+from packages.core.settings import ContextFilesSettings, MCPServerSettings, ModelsSettings, Settings
 from packages.core.stream_handler import StreamHandler
 from packages.core.tools.base import ToolDefinition
 from packages.core.tools.outbound import check_rule_of_two, confirm_outbound
@@ -126,6 +126,17 @@ def make_agent_vault_tools(
         )
     except Exception:
         return []
+
+
+def format_mcp_summary(servers: dict[str, MCPServerSettings], tool_counts: dict[str, int]) -> str:
+    """Startup line with the tool count per server, so a missing ``allowed_tools`` is easy to spot."""
+    parts = []
+    for name, server in servers.items():
+        if name not in tool_counts:
+            parts.append(f"{name} failed to connect")
+        else:
+            parts.append(f"{name} {tool_counts[name]}{' (shared)' if server.shared else ''}")
+    return f"[MCP] Tools per server: {', '.join(parts)}."
 
 
 def assemble_agent_tools(
@@ -480,22 +491,13 @@ def build_session(
             shared_group_names = {
                 server.tool_group or name for name, server in settings.mcp.servers.items() if server.shared
             }
-            shared_count = 0
             for group_name in shared_group_names:
                 definitions = mcp_tool_groups.pop(group_name, None)
                 if definitions:
                     shared_tools.extend(definitions)
-                    shared_count += len(definitions)
 
             tool_groups.update(mcp_tool_groups)
-            total = shared_count + sum(len(v) for v in mcp_tool_groups.values())
-            shared_note = f" ({shared_count} shared)" if shared_count else ""
-            configured = len(settings.mcp.servers)
-            connected = mcp_manager.connected_count
-            servers_note = f"{connected} server(s)"
-            if connected < configured:
-                servers_note = f"{connected} of {configured} servers"
-            print_system(f"[MCP] {total} tool(s) from {servers_note}{shared_note}.")
+            print_system(format_mcp_summary(settings.mcp.servers, mcp_manager.tool_counts))
     except Exception as e:
         print_system(f"[MCP] Startup failed: {e}")
 

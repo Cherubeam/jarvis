@@ -202,7 +202,7 @@ including the JARVIS orchestrator, automatically.
 **Step 3: Restart JARVIS.** The startup output reports what loaded:
 
 ```
-[MCP] 5 tool(s) from 2 server(s).
+[MCP] Tools per server: filesystem 11, cortex 4 (shared), github failed to connect.
 ```
 
 **Giving an opt-in MCP tool group to the JARVIS orchestrator:** the orchestrator gets the shared
