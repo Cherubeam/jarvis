@@ -13,6 +13,7 @@ from typing import Any
 import litellm
 
 from packages.core import frontmatter
+from packages.core.model_resolver import zdr_params
 
 _EMBED_BATCH_SIZE = 64
 _COLLECTION_NAME = "outcomes"
@@ -159,6 +160,7 @@ class OutcomeIndexer:
             "input": texts,
             "api_key": self.api_key,
             "encoding_format": "float",
+            **zdr_params(self.embedding_model),
         }
         if self.api_base:
             kwargs["api_base"] = self.api_base
@@ -223,6 +225,7 @@ class OutcomeSearcher:
             "input": [text],
             "api_key": self.api_key,
             "encoding_format": "float",
+            **zdr_params(self.embedding_model),
         }
         if self.api_base:
             kwargs["api_base"] = self.api_base

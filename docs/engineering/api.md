@@ -75,7 +75,7 @@ Main client for LLM provider interactions.
 **Parameters:**
 - `api_keys` - Mapping of provider name → API key (e.g. `{"openrouter": "sk-...", "anthropic": "sk-ant-..."}`)
 - `default_model` - LiteLLM-routable model ID (e.g. `"openrouter/anthropic/claude-sonnet-4.6"`)
-- `extra_body` - Per-model request body fields keyed by full model ID, sent as litellm `extra_body` on every call (`complete`, `chat_stream`, `stream_with_tool_detection`) made with that model. The session passes `settings.models.extra_body`.
+- `extra_body` - Per-model request body fields keyed by full model ID, sent as litellm `extra_body` on every call (`complete`, `chat_stream`, `stream_with_tool_detection`) made with that model. The session passes `settings.models.extra_body`. Every `openrouter/` call also gets the [zero-data-retention block](deployment.md#zero-data-retention).
 
 **Methods:**
 

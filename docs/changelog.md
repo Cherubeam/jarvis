@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security — OpenRouter calls only use zero-data-retention routes (2027-01-01)
+
+- Every OpenRouter request (LLM calls, card and outcome embeddings, images on an
+  `openrouter/` model) now demands a route that keeps no data and doesn't train on
+  it: `provider: {"zdr": true, "data_collection": "deny"}`. Reasoning settings, the
+  Auto Router block and other provider preferences are kept. Suite threat model
+  TM-10 (OWASP LLM02 sensitive information disclosure; NIST AI RMF MANAGE 1.3).
+- **Behaviour change:** a model without such a route now fails with a 404 instead of
+  answering. `qwen/qwen3.5-flash-02-23` is one; only the benchmark script still lists it.
+- Not covered: the default pattern-card image model calls Google directly and has no
+  such switch. It stays off by default
+  ([deployment.md](engineering/deployment.md#zero-data-retention)).
+- Tests read the JSON that the pinned LiteLLM really sends. For embeddings and images
+  it nests `extra_body` where OpenRouter doesn't look, so those pass `provider` directly.
+
 ### Security — Tools that send data out ask first (2027-01-01)
 
 - `fetch_url`, `save_to_reader`, `tag_readwise_document` and

@@ -14,6 +14,8 @@ from typing import Any
 import litellm
 import yaml
 
+from packages.core.model_resolver import zdr_params
+
 _EMBED_BATCH_SIZE = 64
 _COLLECTION_NAME = "pip_deck_cards"
 
@@ -135,6 +137,7 @@ class CardIndexer:
             "input": texts,
             "api_key": self.api_key,
             "encoding_format": "float",
+            **zdr_params(self.embedding_model),
         }
         if self.api_base:
             kwargs["api_base"] = self.api_base
@@ -199,6 +202,7 @@ class CardSearcher:
             "input": [query],
             "api_key": self.api_key,
             "encoding_format": "float",
+            **zdr_params(self.embedding_model),
         }
         if self.api_base:
             embed_kwargs["api_base"] = self.api_base

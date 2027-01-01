@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 import litellm
 
-from packages.core.model_resolver import get_api_key, infer_provider
+from packages.core.model_resolver import get_api_key, infer_provider, zdr_params
 
 if TYPE_CHECKING:
     from packages.core.cost_ledger import CostLedger
@@ -245,8 +245,10 @@ class LLMClient:
         )
         if stream:
             kwargs["stream_options"] = {"include_usage": True}
-        if model_to_use in self.extra_body:
-            kwargs["extra_body"] = self.extra_body[model_to_use]
+        body = self.extra_body.get(model_to_use, {})
+        body = {**body, **zdr_params(model_to_use, body.get("provider"))}
+        if body:
+            kwargs["extra_body"] = body
         return kwargs
 
     def complete(
