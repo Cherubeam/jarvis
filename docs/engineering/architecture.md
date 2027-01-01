@@ -341,7 +341,7 @@ The `shared: true` flag (introduced for this integration, generic to any MCP ser
 - `MCPManager`: Manages all connections, background event loop, and sync/async bridge
 - `mcp_tools_to_tool_definitions()`: Converts MCP tools to namespaced `ToolDefinition` instances
 
-**Transports**: stdio, SSE, streamable HTTP. Each server's tools become a named tool group that agents reference in `meta.yaml`; a server marked `shared: true` joins every agent's shared toolset instead.
+**Transports**: stdio, SSE, streamable HTTP. Each server's tools become a named tool group that agents reference in `meta.yaml`; a server marked `shared: true` joins every agent's shared toolset instead. `allowed_tools` limits which of a server's tools are loaded; `MCPConnection` also refuses calls to any other.
 
 **Opt-in**: Disabled by default (`mcp.enabled`). Adding/removing servers is a config-only change — setup guide in [deployment.md](deployment.md#connecting-mcp-servers).
 

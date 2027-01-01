@@ -46,7 +46,7 @@ class MCPConnection:
 
     @property
     def tools(self) -> list[types.Tool]:
-        """Tools discovered from this server."""
+        """Tools discovered from this server, limited to ``allowed_tools`` when set."""
         return self._tools
 
     @property
@@ -72,7 +72,7 @@ class MCPConnection:
                 await session.initialize()
 
                 result = await session.list_tools()
-                self._tools = result.tools
+                self._tools = self._filter_allowed(result.tools)
                 self.session = session
                 self._connected = True
 
@@ -91,6 +91,20 @@ class MCPConnection:
         finally:
             self._connected = False
             self.session = None
+
+    def _filter_allowed(self, tools: list[types.Tool]) -> list[types.Tool]:
+        """Drop tools not named in ``allowed_tools``; warn about names the server doesn't offer."""
+        if self.settings.allowed_tools is None:
+            return tools
+        allowed = set(self.settings.allowed_tools)
+        missing = allowed - {tool.name for tool in tools}
+        if missing:
+            logger.warning(
+                "MCP server '%s' doesn't offer these allowed_tools: %s",
+                self.name,
+                ", ".join(sorted(missing)),
+            )
+        return [tool for tool in tools if tool.name in allowed]
 
     async def _open_transport(self, stack: AsyncExitStack) -> Any:
         """Open the appropriate transport based on settings."""
@@ -127,6 +141,8 @@ class MCPConnection:
         """Call a tool on this server."""
         if self.session is None or not self._connected:
             raise RuntimeError(f"MCP server '{self.name}' is not connected. Restart JARVIS to reconnect.")
+        if self.settings.allowed_tools is not None and name not in self.settings.allowed_tools:
+            raise PermissionError(f"'{name}' is not in allowed_tools for MCP server '{self.name}'")
         return await self.session.call_tool(
             name,
             arguments=arguments,

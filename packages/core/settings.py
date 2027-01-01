@@ -420,6 +420,13 @@ class MCPServerSettings(BaseModel):
             "receives automatically, instead of forming an opt-in tool group."
         ),
     )
+    allowed_tools: list[str] | None = Field(
+        default=None,
+        description=(
+            "Exact names of this server's tools that JARVIS may use; all others are "
+            "never loaded. Unset loads every tool, an empty list loads none."
+        ),
+    )
     timeout_seconds: float = Field(
         default=30.0,
         description="Per-request timeout for this server.",

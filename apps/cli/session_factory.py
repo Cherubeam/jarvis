@@ -518,6 +518,7 @@ def build_session(
             + tool_groups.get("web_tools", [])
             + tool_groups.get("readwise_tools", [])
             + tool_groups.get("personal_intelligence", [])
+            + tool_groups.get("things", [])  # Things 3 MCP server, if declared (ADR-044)
         )
         active_agent = JarvisAgent(
             llm_client=client,

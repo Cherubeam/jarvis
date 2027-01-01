@@ -3237,3 +3237,56 @@ What the briefing has to respect:
 
 ### Related ADRs
 - ADR-042 (Personal Intelligence over HTTP, Not MCP) — client, token and fencing rules
+
+---
+
+## ADR-044: Things MCP Server, Read-Only Through a Tool Allowlist
+
+**Date**: 2027-01-01
+**Status**: Accepted — adds to ADR-037, which stays in force
+
+### Context
+
+Things 3.26 (2026-12-22) ships its own MCP servers as a public beta. The local
+one (`thingscli mcp`, stdio) reads and writes everything in Things. The cloud
+one can only add to-dos. ADR-037's Shortcut exports Inbox, Today and Upcoming,
+without areas, so JARVIS can't look anything else up.
+
+JARVIS's MCP client loaded every tool a server offers and ran calls without
+asking. For Things that would include permanent deletion and app settings, in an
+agent that also reads untrusted web pages.
+
+### Decision
+
+- **`allowed_tools` per MCP server.** Only the named tools are loaded, and the
+  connection refuses calls to any other. Unset means all tools, so existing
+  servers keep working.
+- **Things gets `FindItems` and `GetListContents` only.** JARVIS stays
+  read-only, as in ADR-037.
+- **Orchestrator only.** The `things` group is not shared with specialists.
+- **The Shortcut stays** for the startup task list and the morning briefing
+  while the server is in beta.
+
+### Alternatives Considered
+
+- **Rely on the server's read-only/destructive hints.** The MCP spec calls them
+  untrusted hints; an explicit list doesn't depend on them.
+- **The cloud server.** It can't read, and once connected, devices on older
+  Things versions stop syncing.
+- **Writes behind a confirmation.** Possible later; nothing needs it yet.
+
+### Consequences
+
+- Any task JARVIS looks up goes to the model provider, not just the three lists.
+- The allowlist fails open if the key is missing or misspelled: all tools load.
+  The `[MCP]` startup line shows the count.
+- Not confirmed: the tool names come from a third-party project
+  ([cjse/things3-mcp](https://github.com/cjse/things3-mcp)), since Things'
+  documentation doesn't list them, and JARVIS hasn't been run against the real
+  server. A wrong name is logged and loads nothing.
+
+### Sources
+- [Using AI Apps with Things (Beta)](https://culturedcode.com/things/support/articles/8842121/), read 2026-12-28
+
+### Related ADRs
+- ADR-037 (Things 3 via a Shortcut, Read-Only)
